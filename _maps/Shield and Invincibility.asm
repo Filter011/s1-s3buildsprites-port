@@ -2,7 +2,7 @@
 ; Sprite mappings - shield and invincibility stars
 ; ---------------------------------------------------------------------------
 Map_Shield_internal:	mappingsTable
-	mappingsTableEntry.w	.shield1+$B	; This is a nasty hack to render the sprite invisible by pointing at a random 00 byte.
+	mappingsTableEntry.w	.shield0
 	mappingsTableEntry.w	.shield1
 	mappingsTableEntry.w	.shield2
 	mappingsTableEntry.w	.shield3
@@ -10,6 +10,9 @@ Map_Shield_internal:	mappingsTable
 	mappingsTableEntry.w	.stars2
 	mappingsTableEntry.w	.stars3
 	mappingsTableEntry.w	.stars4
+
+.shield0:	spriteHeader
+.shield0_End
 
 .shield1:	spriteHeader
 	spritePiece	-$18, -$18, 3, 3, 0, 0, 0, 0, 0
