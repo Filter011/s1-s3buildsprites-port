@@ -401,7 +401,7 @@ BuildSprites:
 		sub.w	(a3),d0					; subtract camera X-position
 		move.w	d0,d3
 		add.w	d2,d3					; d1 = obX - cameraX + obActWid
-		bmi.w	.skipObject				; if underflowed, left edge is out of bounds
+		bmi.s	.skipObject				; if underflowed, left edge is out of bounds
 		move.w	d0,d3
 		sub.w	d2,d3					; d1 = obX - cameraX - obActWid
 		cmpi.w	#screen_width,d3			; is result greater than screen width?
@@ -428,7 +428,6 @@ BuildSprites:
 
 	.screenCoords:
 		move.w	obScreenY(a0),d1			; special variable for screen Y
-		move.w	obX(a0),d0
 		bra.s	.drawObject
 ; ---------------------------------------------------------------------------
 
