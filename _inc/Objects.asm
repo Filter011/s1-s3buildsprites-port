@@ -475,7 +475,7 @@ BuildSprites:
 	endif
 		blo.w	.priorityLoop				; if not, go to the next layer
 		move.w	d7,d6					; get sprite number
-		bmi.s	.negative				; if negative, branch
+		bmi.s	.spriteLimitReached			; if sprite limit is reached, branch
 		moveq	#0,d0					; clear d0
 
 .spriteTableLoop:
@@ -483,7 +483,7 @@ BuildSprites:
 		addq.w	#8,a6					; go to the next 8 bytes in the sprite table
 		dbf	d7,.spriteTableLoop			; loop until sprite number has reached -1
 
-.negative:
+.spriteLimitReached:
 		subi.w	#79,d6					; subtract 79 from the sprite number
 		neg.w	d6					; negate the value
 		move.b	d6,(v_spritecount).w			; write number of rendered sprites to debug var
