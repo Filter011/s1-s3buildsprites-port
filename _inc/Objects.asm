@@ -384,7 +384,7 @@ BuildSprites:
 
 	.objectLoop:
 		movea.w	(a4)+,a0				; load object's address in RAM
-		andi.b	#%01111111,obRender(a0)			; set object as not visible
+		andi.b	#~(sprite_rendered)&$FF,obRender(a0)	; set object as not visible
 
 	; --- Coordinate system ---
 		move.b	obRender(a0),d6
