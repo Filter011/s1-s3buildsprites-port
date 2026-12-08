@@ -479,8 +479,8 @@ BuildSprites:
 		moveq	#0,d0					; clear d0
 
 .spriteTableLoop:
-		move.w	d0,(a6)					; write d0 to the sprite table buffer
-		addq.w	#8,a6					; go to the next 8 bytes in the sprite table buffer
+		move.w	d0,(a6)					; write d0 to the sprite table
+		addq.w	#8,a6					; go to the next 8 bytes in the sprite table
 		dbf	d7,.spriteTableLoop			; loop until sprite number has reached -1
 
 .negative:
@@ -495,17 +495,17 @@ BuildSprites:
 		clr.b	(f_spritemask).w			; disable the spritemask flag
 
 .dead:
-		lea	(v_spritetablebuffer-4).w,a0		; set sprite table buffer location
-		move.w	#$7C0,d0
+		lea	(v_spritetablebuffer-4).w,a0		; set sprite table location
+		move.w	#$7C0,d0				; set horizontal position
 		moveq	#79-1,d1				; set the sprite limit - 2
 
 .spritemaskLoop:
-		addq.w	#8,a0					; go to the next 8 bytes of the sprite table buffer
-		cmp.w	(a0),d0					; compare the value in the sprite table buffer to the value in d0
-		dbeq	d1,.spritemaskLoop			; if equal, loop
-		bne.s	.return					; if not equal, return
-		move.w	#1,2(a0)
-		clr.w	$A(a0)
+		addq.w	#8,a0					; go to the next 8 bytes of the sprite table
+		cmp.w	(a0),d0					; is the horizontal position equal to $7C0?
+		dbeq	d1,.spritemaskLoop			; if so, loop
+		bne.s	.return					; if not, return
+		move.w	#1,2(a0)				; write $0001 to the vertical position
+		clr.w	8+2(a0)					; clear the next sprite's vertical position
 		subq.w	#1,d1					; decrease sprite limit number
 		bpl.s	.spritemaskLoop				; if still positive, loop
 
