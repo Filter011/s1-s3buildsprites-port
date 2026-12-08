@@ -570,7 +570,7 @@ buildsprite:	macro xflip,yflip
 		endif
 
 	; --- Sprite link ---
-		if yflip & (xflip=0)
+		if yflip&(xflip=0)
 		addq.w	#2,a6					; increase total sprites counter
 		else
 		addq.w	#1,a6					; increase total sprites counter
