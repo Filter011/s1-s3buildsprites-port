@@ -495,19 +495,19 @@ BuildSprites:
 		clr.b	(f_spritemask).w			; disable the spritemask flag
 
 .dead:
-		lea	(v_spritetablebuffer-4).w,a0
+		lea	(v_spritetablebuffer-4).w,a0		; set sprite table buffer location
 		move.w	#$7C0,d0
 		moveq	#79-1,d1				; set the sprite limit - 2
 
 .spritemaskLoop:
-		addq.w	#8,a0
-		cmp.w	(a0),d0
-		dbeq	d1,.spritemaskLoop
-		bne.s	.return
+		addq.w	#8,a0					; go to the next 8 bytes of the sprite table buffer
+		cmp.w	(a0),d0					; compare the value in the sprite table buffer to the value in d0
+		dbeq	d1,.spritemaskLoop			; if equal, loop
+		bne.s	.return					; if not equal, return
 		move.w	#1,2(a0)
 		clr.w	$A(a0)
-		subq.w	#1,d1
-		bpl.s	.spritemaskLoop
+		subq.w	#1,d1					; decrease sprite limit number
+		bpl.s	.spritemaskLoop				; if still positive, loop
 
 .return:
 		rts
