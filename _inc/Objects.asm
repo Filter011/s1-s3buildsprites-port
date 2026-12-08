@@ -451,7 +451,7 @@ BuildSprites:
 		bne.s	.drawFrame				; if yes, branch (assume mappings point to a single sprite piece)
 
 		move.b	obFrame(a0),d4
-		add.b	d4,d4
+		add.w	d4,d4
 		adda.w	(a1,d4.w),a1				; get mappings frame address
 		move.w	(a1)+,d4				; get number of sprite pieces in frame
 		subq.w	#1,d4					; subtract 1 for dbf
