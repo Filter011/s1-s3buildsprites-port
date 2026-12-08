@@ -474,42 +474,42 @@ BuildSprites:
 		cmpa.w	#v_spritequeue_end,a5			; has the end of the sprite queue been reached?
 	endif
 		blo.w	.priorityLoop				; if not, go to the next layer
-		move.w	d7,d6
-		bmi.s	loc_1AE18
-		moveq	#0,d0
+		move.w	d7,d6					; get sprite number
+		bmi.s	.negative				; if negative, branch
+		moveq	#0,d0					; clear d0
 
-loc_1AE10:
-		move.w	d0,(a6)
-		addq.w	#8,a6
-		dbf	d7,loc_1AE10
+.spriteTableLoop:
+		move.w	d0,(a6)					; write d0 to the sprite table buffer
+		addq.w	#8,a6					; go to the next 8 bytes in the sprite table buffer
+		dbf	d7,.spriteTableLoop			; loop until sprite number has reached -1
 
-loc_1AE18:
-		subi.w	#79,d6
-		neg.w	d6
+.negative:
+		subi.w	#79,d6					; subtract 79 from the sprite number
+		neg.w	d6					; negate the value
 		move.b	d6,(v_spritecount).w			; write number of rendered sprites to debug var
 
-		tst.b	(f_spritemask).w
-		beq.s	locret_1AE56
-		cmpi.b	#6,(v_player+obRoutine).w
-		bhs.s	loc_1AE34
-		clr.b	(f_spritemask).w
+		tst.b	(f_spritemask).w			; is the spritemask flag set?
+		beq.s	.return					; if not, return
+		cmpi.b	#6,(v_player+obRoutine).w		; has Sonic just died?
+		bhs.s	.dead					; if so, do not disable the spritemask flag
+		clr.b	(f_spritemask).w			; disable the spritemask flag
 
-loc_1AE34:
+.dead:
 		lea	(v_spritetablebuffer-4).w,a0
 		move.w	#$7C0,d0
-		moveq	#79-1,d1
+		moveq	#79-1,d1				; set the sprite limit - 2
 
-loc_1AE3E:
+.spritemaskLoop:
 		addq.w	#8,a0
 		cmp.w	(a0),d0
-		dbeq	d1,loc_1AE3E
-		bne.s	locret_1AE56
+		dbeq	d1,.spritemaskLoop
+		bne.s	.return
 		move.w	#1,2(a0)
 		clr.w	$A(a0)
 		subq.w	#1,d1
-		bpl.s	loc_1AE3E
+		bpl.s	.spritemaskLoop
 
-locret_1AE56:
+.return:
 		rts
 ; End of function BuildSprites
 
