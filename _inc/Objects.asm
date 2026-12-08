@@ -384,8 +384,6 @@ BuildSprites:
 
 	.objectLoop:
 		movea.w	(a4)+,a0				; load object's address in RAM
-		tst.b	obID(a0)				; has an object been queued for display but deleted?
-		beq.w	.skipObject				; if yes, skip (this appears to be an effort to fix display-and-delete bugs)
 		andi.b	#%01111111,obRender(a0)			; set object as not visible
 
 	; --- Coordinate system ---
