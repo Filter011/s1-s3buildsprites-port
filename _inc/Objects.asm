@@ -441,8 +441,8 @@ BuildSprites:
 	.drawObject:
 		ori.b	#sprite_rendered,obRender(a0)		; set object as visible
 
-		tst.w	d7
-		bmi.s	.skipObject
+		tst.w	d7					; has the sprite limit been reached?
+		bmi.s	.skipObject				; if so, branch
 
 		movea.l	obMap(a0),a1
 
