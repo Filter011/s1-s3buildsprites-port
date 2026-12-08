@@ -371,7 +371,7 @@ DelObj_Loop:	move.l	d1,(a1)+				; clear the object RAM
 ; ---------------------------------------------------------------------------
 
 BuildSprites:
-		moveq	#sprites_max-1,d7			; d7 is the sprite limit - 1
+		moveq	#sprites_max-1,d7			; d7 is the sprite limit -1
 		moveq	#0,d6					; d6 will be used as counter for total rendered sprites
 		lea	(v_spritequeue).w,a5
 		lea	(v_screenposx).w,a3			; load camera for coordinate system
@@ -474,7 +474,7 @@ BuildSprites:
 		cmpa.w	#v_spritequeue_end,a5			; has the end of the sprite queue been reached?
 	endif
 		blo.w	.priorityLoop				; if not, go to the next layer
-		move.w	d7,d6					; get sprite number
+		move.w	d7,d6					; get sprite number and move it to a seperate register
 		bmi.s	.spriteLimitReached			; if sprite limit is reached, branch
 		moveq	#0,d0					; clear d0
 
@@ -484,7 +484,7 @@ BuildSprites:
 		dbf	d7,.spriteTableLoop			; loop until sprite number has reached -1
 
 .spriteLimitReached:
-		subi.w	#79,d6					; subtract 79 from the sprite number
+		subi.w	#sprites_max-1,d6			; subtract the sprite limit -1 from the copied sprite number
 		neg.w	d6					; negate the value
 		move.b	d6,(v_spritecount).w			; write number of rendered sprites to debug var
 
@@ -497,7 +497,7 @@ BuildSprites:
 .dead:
 		lea	(v_spritetablebuffer-4).w,a0		; set sprite table location
 		move.w	#$7C0,d0				; set horizontal position
-		moveq	#79-1,d1				; set the sprite limit - 2
+		moveq	#sprites_max-2,d1			; set the sprite limit - 2
 
 .spritemaskLoop:
 		addq.w	#8,a0					; go to the next 8 bytes of the sprite table
