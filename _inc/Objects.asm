@@ -469,11 +469,11 @@ BuildSprites:
 .nextPriority:
 		lea	spritelayer_size(a5),a5			; advance to next layer (each layer is $80 bytes)
 	if ((v_spritequeue_end)&$8000)=0
-		cmpa.l	#v_spritequeue_end,a5
+		cmpa.l	#v_spritequeue_end,a5			; has the end of the sprite queue been reached?
 	else
-		cmpa.w	#v_spritequeue_end,a5
+		cmpa.w	#v_spritequeue_end,a5			; has the end of the sprite queue been reached?
 	endif
-		blo.w	.priorityLoop
+		blo.w	.priorityLoop				; if not, go to the next layer
 		move.w	d7,d6
 		bmi.s	loc_1AE18
 		moveq	#0,d0
