@@ -390,6 +390,8 @@ BuildSprites:
 		move.b	obRender(a0),d6
 		move.w	obX(a0),d0
 		move.w	obY(a0),d1
+		btst	#6,d6					; is the multi-draw/sub-sprites flag set?
+		bne.w	BuildSprites_MultiDraw			; if yes, branch to multi-sprite drawing logic
 		btst	#sprite_cam_field_bit,d6		; get drawing coordinate system in render flags (bit 2-3)
 		beq.s	.screenCoords				; branch if 0 (on-screen positioning coordinate system)
 
@@ -511,6 +513,118 @@ BuildSprites:
 
 .return:
 		rts
+
+BuildSprites_MultiDraw:
+		btst	#sprite_cam_field_bit,d6		; is this to be positioned by screen coordinates?
+		bne.s	loc_1AEA2				; if it is, branch
+		moveq	#0,d2
+
+		; check if object is within X bounds
+		move.b	obActWid(a0),d2
+		subi.w	#128,d0
+		move.w	d0,d3
+		add.w	d2,d3
+		bmi.w	BuildSprites.skipObject
+		move.w	d0,d3
+		sub.w	d2,d3
+		cmpi.w	#screen_width,d3
+		bge.w	BuildSprites.skipObject
+		addi.w	#128,d0
+
+		; check if object is within Y bounds
+		move.b	obHeight(a0),d2
+		subi.w	#128,d1
+		move.w	d1,d3
+		add.w	d2,d3
+		bmi.w	BuildSprites.skipObject
+		move.w	d1,d3
+		sub.w	d2,d3
+		cmpi.w	#screen_height,d3
+		bge.w	BuildSprites.skipObject
+		addi.w	#128,d1
+		bra.s	loc_1AEE4
+; ---------------------------------------------------------------------------
+
+loc_1AEA2:
+		moveq	#0,d2
+		move.b	obActWid(a0),d2
+		sub.w	(a3),d0
+		move.w	d0,d3
+		add.w	d2,d3
+		bmi.w	BuildSprites.skipObject
+		move.w	d0,d3
+		sub.w	d2,d3
+		cmpi.w	#screen_width,d3
+		bge.w	BuildSprites.skipObject
+		addi.w	#128,d0
+		sub.w	4(a3),d1
+		move.b	obHeight(a0),d2
+		add.w	d2,d1
+		andi.w	#$7FF,d1
+		move.w	d2,d3
+		add.w	d2,d2
+		addi.w	#screen_height,d2
+		cmp.w	d2,d1
+		bhs.w	BuildSprites.skipObject
+		addi.w	#128,d1
+		sub.w	d3,d1
+
+loc_1AEE4:
+		ori.b	#sprite_rendered,obRender(a0)
+		tst.w	d7
+		bmi.w	BuildSprites.skipObject
+		move.w	obGfx(a0),d5
+		movea.l	obMap(a0),a2
+		moveq	#0,d4
+		move.b	obFrame(a0),d4
+		beq.s	loc_1AF1C
+		add.w	d4,d4
+		lea	(a2),a1
+		adda.w	(a1,d4.w),a1
+		move.w	(a1)+,d4
+		subq.w	#1,d4
+		bmi.s	loc_1AF1C
+		move.w	d6,d3
+		jsr	sub_1B070(pc)
+		move.w	d3,d6
+		tst.w	d7
+		bmi.w	BuildSprites.skipObject
+
+loc_1AF1C:
+		move.b	mainspr_childsprites(a0),d3
+		subq.w	#1,d3
+		bcs.w	BuildSprites.skipObject
+		lea	sub2_x_pos(a0),a0
+
+loc_1AF2A:
+		move.w	(a0)+,d0
+		move.w	(a0)+,d1
+		btst	#sprite_cam_field_bit,d6
+		beq.s	loc_1AF46
+		sub.w	(a3),d0
+		addi.w	#128,d0
+		sub.w	4(a3),d1
+		addi.w	#128,d1
+		andi.w	#$7FF,d1
+
+loc_1AF46:
+		addq.w	#1,a0
+		moveq	#0,d4
+		move.b	(a0)+,d4
+		add.w	d4,d4
+		lea	(a2),a1
+		adda.w	(a1,d4.w),a1
+		move.w	(a1)+,d4
+		subq.w	#1,d4
+		bmi.s	loc_1AF62
+		move.w	d6,-(sp)
+		jsr	sub_1B070(pc)
+		move.w	(sp)+,d6
+
+loc_1AF62:
+		tst.w	d7
+		dbmi	d3,loc_1AF2A
+		bra.w	BuildSprites.skipObject
 ; End of function BuildSprites
 
 
@@ -647,6 +761,201 @@ sprite_vflip_table:
 BuildSpr_FlipY:
 		buildsprite	0,1
 ; End of function BuildSpr_Draw
+
+sub_1B070:
+		lsr.b	#1,d6
+		bcs.s	loc_1B0C2
+		lsr.b	#1,d6
+		bcs.w	loc_1B19C
+
+loc_1B07A:
+		move.b	(a1)+,d2
+		ext.w	d2
+		add.w	d1,d2
+		cmpi.w	#-32+128,d2
+		bls.s	loc_1B0BA
+		cmpi.w	#224+128,d2
+		bhs.s	loc_1B0BA
+		move.w	d2,(a6)+
+		move.b	(a1)+,(a6)+
+		addq.w	#1,a6
+		move.w	(a1)+,d2
+		add.w	d5,d2
+		move.w	d2,(a6)+
+		move.w	(a1)+,d2
+		add.w	d0,d2
+		cmpi.w	#-32+128,d2
+		bls.s	loc_1B0B2
+		cmpi.w	#320+128,d2
+		bhs.s	loc_1B0B2
+		move.w	d2,(a6)+
+		subq.w	#1,d7
+		dbmi	d4,loc_1B07A
+		rts
+; ---------------------------------------------------------------------------
+
+loc_1B0B2:
+		subq.w	#6,a6
+		dbf	d4,loc_1B07A
+		rts
+; ---------------------------------------------------------------------------
+
+loc_1B0BA:
+		addq.w	#5,a1
+		dbf	d4,loc_1B07A
+		rts
+; ---------------------------------------------------------------------------
+
+loc_1B0C2:
+		lsr.b	#1,d6
+		bcs.s	loc_1B12C
+
+loc_1B0C6:
+		move.b	(a1)+,d2
+		ext.w	d2
+		add.w	d1,d2
+		cmpi.w	#-32+128,d2
+		bls.s	loc_1B114
+		cmpi.w	#224+128,d2
+		bhs.s	loc_1B114
+		move.w	d2,(a6)+
+		move.b	(a1)+,d6
+		move.b	d6,(a6)+
+		addq.w	#1,a6
+		move.w	(a1)+,d2
+		add.w	d5,d2
+		eori.w	#$800,d2
+		move.w	d2,(a6)+
+		move.w	(a1)+,d2
+		neg.w	d2
+		move.b	byte_1B11C(pc,d6.w),d6
+		sub.w	d6,d2
+		add.w	d0,d2
+		cmpi.w	#-32+128,d2
+		bls.s	loc_1B10C
+		cmpi.w	#320+128,d2
+		bhs.s	loc_1B10C
+		move.w	d2,(a6)+
+		subq.w	#1,d7
+		dbmi	d4,loc_1B0C6
+		rts
+; ---------------------------------------------------------------------------
+
+loc_1B10C:
+		subq.w	#6,a6
+		dbf	d4,loc_1B0C6
+		rts
+; ---------------------------------------------------------------------------
+
+loc_1B114:
+		addq.w	#5,a1
+		dbf	d4,loc_1B0C6
+		rts
+; ---------------------------------------------------------------------------
+byte_1B11C:
+		dc.b    8,   8,   8,   8
+		dc.b  $10, $10, $10, $10
+		dc.b  $18, $18, $18, $18
+		dc.b  $20, $20, $20, $20
+		even
+; ---------------------------------------------------------------------------
+
+loc_1B12C:
+		move.b	(a1)+,d2
+		ext.w	d2
+		neg.w	d2
+		move.b	(a1),d6
+		move.b	byte_1B18C(pc,d6.w),d6
+		sub.w	d6,d2
+		add.w	d1,d2
+		cmpi.w	#-32+128,d2
+		bls.s	loc_1B184
+		cmpi.w	#224+128,d2
+		bhs.s	loc_1B184
+		move.w	d2,(a6)+
+		move.b	(a1)+,d6
+		move.b	d6,(a6)+
+		addq.w	#1,a6
+		move.w	(a1)+,d2
+		add.w	d5,d2
+		eori.w	#$1800,d2
+		move.w	d2,(a6)+
+		move.w	(a1)+,d2
+		neg.w	d2
+		move.b	byte_1B11C(pc,d6.w),d6
+		sub.w	d6,d2
+		add.w	d0,d2
+		cmpi.w	#-32+128,d2
+		bls.s	loc_1B17C
+		cmpi.w	#320+128,d2
+		bhs.s	loc_1B17C
+		move.w	d2,(a6)+
+		subq.w	#1,d7
+		dbmi	d4,loc_1B12C
+		rts
+; ---------------------------------------------------------------------------
+
+loc_1B17C:
+		subq.w	#6,a6
+		dbf	d4,loc_1B12C
+		rts
+; ---------------------------------------------------------------------------
+
+loc_1B184:
+		addq.w	#5,a1
+		dbf	d4,loc_1B12C
+		rts
+; ---------------------------------------------------------------------------
+byte_1B18C:
+		dc.b    8, $10, $18, $20
+		dc.b    8, $10, $18, $20
+		dc.b    8, $10, $18, $20
+		dc.b    8, $10, $18, $20
+		even
+; ---------------------------------------------------------------------------
+
+loc_1B19C:
+		move.b	(a1)+,d2
+		ext.w	d2
+		neg.w	d2
+		move.b	(a1)+,d6
+		move.b	d6,2(a6)
+		move.b	byte_1B18C(pc,d6.w),d6
+		sub.w	d6,d2
+		add.w	d1,d2
+		cmpi.w	#-32+128,d2
+		bls.s	loc_1B1EC
+		cmpi.w	#224+128,d2
+		bhs.s	loc_1B1EC
+		move.w	d2,(a6)+
+		addq.w	#2,a6
+		move.w	(a1)+,d2
+		add.w	d5,d2
+		eori.w	#$1000,d2
+		move.w	d2,(a6)+
+		move.w	(a1)+,d2
+		add.w	d0,d2
+		cmpi.w	#-32+128,d2
+		bls.s	loc_1B1E4
+		cmpi.w	#320+128,d2
+		bhs.s	loc_1B1E4
+		move.w	d2,(a6)+
+		subq.w	#1,d7
+		dbmi	d4,loc_1B19C
+		rts
+; ---------------------------------------------------------------------------
+
+loc_1B1E4:
+		subq.w	#6,a6
+		dbf	d4,loc_1B19C
+		rts
+; ---------------------------------------------------------------------------
+
+loc_1B1EC:
+		addq.w	#4,a1
+		dbf	d4,loc_1B19C
+		rts
+; End of function sub_1B070
 
 ; ===========================================================================
 ; ---------------------------------------------------------------------------
