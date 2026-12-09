@@ -591,6 +591,7 @@ loc_1AEE4:
 		bmi.w	BuildSprites.skipObject
 
 loc_1AF1C:
+		moveq	#0,d3
 		move.b	mainspr_childsprites(a0),d3
 		subq.w	#1,d3
 		bcs.w	BuildSprites.skipObject
